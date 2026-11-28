@@ -7,9 +7,9 @@ export const projects: Project[] = [
     title: "Merbolo Stationery Store",
     tagline: "Full-stack storefront and admin dashboard",
     description:
-      "Built the customer shopping flow and an admin dashboard for products and orders. React and Zustand manage the interface and cart state; an Express and MongoDB API provides authenticated data.",
+      "Built a full-stack stationery storefront with product browsing, cart and demo checkout, authenticated order history, and a mobile-friendly order-status timeline. React and Zustand manage cart state; Express and MongoDB handle orders and inventory.",
     demoNote: "The catalog depends on a hosted API and may take time to load. Checkout is a portfolio demonstration; real payment processing is not claimed.",
-    study: { problem: "A stationery store needs a consistent path from browsing to checkout and tools for managing products and orders.", contribution: "Built storefront, catalogue, cart, checkout and administrative interfaces with API integration.", approach: "React and Zustand coordinate UI and cart state; Express and MongoDB provide the application data layer." },
+    study: { problem: "A stationery store needs a consistent path from browsing to checkout and tools for managing products and orders.", contribution: "Built storefront, catalogue, cart, checkout and administrative interfaces with API integration.", approach: "React and Zustand coordinate immutable cart updates; Express and MongoDB handle authenticated orders, demo payment confirmation, inventory updates and order-status retrieval. Checkout and cart behavior are covered by ongoing staging regression testing." },
     stack: [
       "React",
       "Vite",
@@ -27,6 +27,7 @@ export const projects: Project[] = [
       "JWT accounts and auth",
       "Admin dashboard",
       "Order and inventory management",
+      "Order-status tracking timeline (demo)",
     ],
     links: {
       live: "https://merbolo-stationery-store-frontend.vercel.app",
