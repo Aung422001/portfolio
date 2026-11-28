@@ -7,7 +7,7 @@ import { frameStats } from "./motionMath";
 export function GalleryDiagnostics({ sceneRef }: { sceneRef: RefObject<HTMLElement | null> }) {
   const [enabled, setEnabled] = useState(false);
   const [status, setStatus] = useState("Ready to sample");
-  const [result, setResult] = useState<(ReturnType<typeof frameStats> & { hz: number }) | null>(null);
+  const [result, setResult] = useState<(ReturnType<typeof frameStats> & { hz: number; stallCount: number; activeFps: number | null }) | null>(null);
   const [running, setRunning] = useState(false);
   const raf = useRef(0);
   useEffect(() => {
@@ -62,8 +62,11 @@ export function GalleryDiagnostics({ sceneRef }: { sceneRef: RefObject<HTMLEleme
         const progress = elapsed < 4000 ? elapsed / 4000 : Math.max(0, 2 - elapsed / 4000);
         window.scrollTo({ top: top + range * progress, behavior: "instant" });
         if (elapsed >= 8000) {
-          setResult({ ...frameStats(intervals, refreshInterval), hz: 1000 / refreshInterval });
-          setStatus(Math.max(...intervals) > 250 ? "Complete — large frame gaps detected; verify tab stayed foreground" : "Complete — foreground rAF sample");
+          const activeIntervals = intervals.filter((delta) => delta > 0 && delta <= 250);
+          const stallCount = intervals.length - activeIntervals.length;
+          const activeDuration = activeIntervals.reduce((sum, delta) => sum + delta, 0);
+          setResult({ ...frameStats(intervals, refreshInterval), hz: 1000 / refreshInterval, stallCount, activeFps: activeDuration > 0 ? activeIntervals.length * 1000 / activeDuration : null });
+          setStatus(stallCount ? "Complete — long interruptions detected; overall FPS includes stalls. Repeat with tab visible." : "Complete — foreground rAF sample");
           setRunning(false);
           return;
         }
@@ -82,11 +85,13 @@ export function GalleryDiagnostics({ sceneRef }: { sceneRef: RefObject<HTMLEleme
       {result && <dl className="mt-2 grid grid-cols-2 gap-1" data-testid="gallery-perf-result">
         <dt>Measured rAF FPS</dt><dd>{result.fps.toFixed(1)}</dd>
         <dt>Reference cadence</dt><dd>{result.hz.toFixed(1)} Hz</dd>
+        <dt>FPS excluding gaps &gt;250 ms</dt><dd>{result.activeFps === null ? "N/A" : result.activeFps.toFixed(1)}</dd>
+        <dt>Long gaps (&gt;250 ms)</dt><dd>{result.stallCount}</dd>
         <dt>Estimated missed slots</dt><dd>{result.missed}</dd>
         <dt>95th percentile / max</dt><dd>{result.p95.toFixed(1)} / {result.max.toFixed(1)} ms</dd>
         <dt>Intervals sampled</dt><dd>{result.frames}</dd>
       </dl>}
-      <p className="mt-2 text-[10px]">Missed slots estimate main-thread frame gaps, not compositor-confirmed dropped frames.</p>
+      <p className="mt-2 text-[10px]">FPS excluding long gaps is diagnostic only, not a replacement for the overall result. Missed slots estimate rAF gaps, not compositor-confirmed dropped frames.</p>
     </aside>
   );
 }
